@@ -140,6 +140,12 @@
 
   .keys-section { display: flex; flex-direction: column; gap: 9px; }
   .keys-row { display: flex; gap: 9px; }
+  /* Knobs grouped together; default sits to the right of the keys (row shell). */
+  .knobs-row { display: flex; gap: 18px; align-items: flex-start; }
+  /* knobs-top: stack the shell vertically with the knobs above the key grid. */
+  .device-shell.knobs-top { flex-direction: column; align-items: center; gap: 16px; }
+  .device-shell.knobs-top .knobs-row { order: 0; }
+  .device-shell.knobs-top .keys-section { order: 1; }
 
   .keycap {
     width: 76px; height: 76px;
@@ -493,7 +499,7 @@
 <div class="header">
   <div>
     <h1>⌨️ Macro Keypad Configurator</h1>
-    <p>6-Key Pad + 1/2 Knob Encoders — MINI KeyBoard · v3.4.0 · Windows · dual device profiles (0x8890 / 0x8840) · 3 layers</p>
+    <p>6/12-Key Pads + 1/2 Knob Encoders — MINI KeyBoard · v3.4.0 · Windows · device profiles (0x8890 / 0x8840 / 0x8833) · 1–3 layers</p>
   </div>
 </div>
 
@@ -588,6 +594,8 @@
           </div>
         </div>
 
+        <!-- KNOBS (grouped so they can sit on the side or on top per device profile) -->
+        <div class="knobs-row" id="knobs-row">
         <!-- KNOB 1 -->
         <div class="knob-section" id="knob1-section">
           <div class="knob-label-top" id="knob1-label">Knob</div>
@@ -631,6 +639,7 @@
             </div>
           </div>
         </div>
+        </div><!-- /knobs-row -->
       </div><!-- /device-shell -->
 
       <!-- SUMMARY -->
@@ -722,7 +731,7 @@
       <button class="dongle-btn primary" onclick="sendCurrentLayer()" id="btn-send-layer">
         🔄 Send New Config to Active Layer
       </button>
-      <button class="dongle-btn" onclick="sendAllLayers()">
+      <button class="dongle-btn" onclick="sendAllLayers()" id="btn-send-all">
         🔄 Send All Layers
       </button>
       <button class="dongle-btn" onclick="cycleHIDDevice()">
@@ -833,26 +842,50 @@ const config = { 1: {}, 2: {}, 3: {} };
 const DEVICE_PROFILES = {
   '8890': {
     pid: 0x8890, label: '6 keys · 1 knob (0x8890)', protocol: 0, knobs: 1,
+    keyCount: 6, keyCols: 3, knobsPosition: 'right', layers: 3,
     knobIds: ['knob-left','knob-click','knob-right'],
     slotMap: { K1:0x01,K2:0x02,K3:0x03,K4:0x04,K5:0x05,K6:0x06,
                'knob-left':0x0D,'knob-click':0x0E,'knob-right':0x0F },
   },
   '8840': {
     pid: 0x8840, label: '6 keys · 2 knobs (0x8840)', protocol: 1, knobs: 2,
+    keyCount: 6, keyCols: 3, knobsPosition: 'right', layers: 3,
     knobIds: ['knob-left','knob-click','knob-right','knob2-left','knob2-click','knob2-right'],
     // New_Mul_Mouse slot numbering: keys 1-15, knob1 16/17/18, knob2 19/20/21
     slotMap: { K1:0x01,K2:0x02,K3:0x03,K4:0x04,K5:0x05,K6:0x06,
                'knob-left':16,'knob-click':17,'knob-right':18,
                'knob2-left':19,'knob2-click':20,'knob2-right':21 },
   },
+  '8833': {
+    pid: 0x8833, label: '12 keys · 2 knobs (0x8833)', protocol: 1, knobs: 2,
+    keyCount: 12, keyCols: 3, knobsPosition: 'top', layers: 1,
+    knobIds: ['knob-left','knob-click','knob-right','knob2-left','knob2-click','knob2-right'],
+    // Device numbers key-slots by COLUMN, bottom-to-top, left-to-right (slot 1 = bottom-left).
+    // Determined from live flash-detect (see notes). Keys occupy slots 1-12; knobs 13-18.
+    //   on-screen  K1 K2 K3      device  4  8 12
+    //              K4 K5 K6              3  7 11
+    //              K7 K8 K9              2  6 10
+    //              K10 K11 K12           1  5  9
+    slotMap: { K1:4, K2:8,  K3:12,
+               K4:3, K5:7,  K6:11,
+               K7:2, K8:6,  K9:10,
+               K10:1,K11:5, K12:9,
+               'knob-left':13,'knob-click':14,'knob-right':15,
+               'knob2-left':16,'knob2-click':17,'knob2-right':18 },
+  },
 };
 let activeProfileId = '8840';                    // default: the 2-knob device
 function activeProfile() { return DEVICE_PROFILES[activeProfileId]; }
 
-const KEY_IDS  = ['K1','K2','K3','K4','K5','K6'];
+function keyIdsFor(p) {
+  const n = (p && p.keyCount) || 6;
+  return Array.from({ length: n }, (_, i) => 'K' + (i + 1));
+}
+let   KEY_IDS  = keyIdsFor(activeProfile());
 let   KNOB_IDS = activeProfile().knobIds.slice();
 let   ALL_IDS  = [...KEY_IDS, ...KNOB_IDS];
 function rebuildIds() {
+  KEY_IDS  = keyIdsFor(activeProfile());
   KNOB_IDS = activeProfile().knobIds.slice();
   ALL_IDS  = [...KEY_IDS, ...KNOB_IDS];
 }
@@ -1374,16 +1407,73 @@ function setLayer(n) {
   persistState();
 }
 
-// Apply the active device profile to the UI: knob visibility, selector value,
-// layer hint, and re-render everything.
+// (Re)build the on-screen keycap grid for the active profile (6 or 12 keys, N columns).
+function buildKeycaps() {
+  const sec = document.querySelector('.keys-section');
+  if (!sec) return;
+  const cols = activeProfile().keyCols || 3;
+  sec.innerHTML = '';
+  let row = null;
+  KEY_IDS.forEach((kid, i) => {
+    if (i % cols === 0) { row = document.createElement('div'); row.className = 'keys-row'; sec.appendChild(row); }
+    const cap = document.createElement('div');
+    cap.className = 'keycap';
+    cap.id = 'cap-' + kid;
+    cap.setAttribute('onclick', `selectKey('${kid}')`);
+    cap.innerHTML =
+      `<span class="key-id">${kid}</span>` +
+      `<span class="key-label empty" id="lbl-${kid}">—</span>` +
+      `<span class="key-raw" id="raw-${kid}"></span>`;
+    row.appendChild(cap);
+  });
+}
+
+// Build the default "fresh start" assignment for the active device: every input gets a
+// unique, conflict-free combo. First 12 inputs = plain F13..F24; any beyond = Ctrl+Shift+F13…
+function defaultTemplateConfig() {
+  const asg = {};
+  ALL_IDS.forEach((kid, i) => {
+    const mods = i < 12 ? [] : ['Ctrl', 'Shift'];
+    const key  = 'F' + (13 + (i % 12));
+    asg[kid] = { type: 'shortcut', label: comboLabel(mods, key), shortcut: { mods, key } };
+  });
+  return asg;
+}
+function loadDefaultTemplate() {
+  if (!confirm('Load the default F13+ template? This replaces the current layer’s assignments.')) return;
+  config[currentLayer] = defaultTemplateConfig();
+  selectedId = null; captureMode = false;
+  refreshDevice(); renderSummary(); renderEditor();
+  if (typeof persistState === 'function') persistState();
+  if (typeof refreshMapTable === 'function') refreshMapTable();
+  if (typeof flashExportMsg === 'function') flashExportMsg('✓ Loaded F13+ template');
+}
+window.loadDefaultTemplate = loadDefaultTemplate;
+
+// Apply the active device profile to the UI: layout, knob visibility, selector value,
+// layer tabs, hint, and re-render everything. (The Key Map table rebuilds itself from
+// ALL_IDS inside refreshMapTable, called at the end.)
 function applyProfileToUI() {
   const prof = activeProfile();
+  rebuildIds();
+  buildKeycaps();
+  const shell = document.querySelector('.device-shell');
+  if (shell) shell.classList.toggle('knobs-top', prof.knobsPosition === 'top');
   const k2s = document.getElementById('knob2-section');
   if (k2s) k2s.style.display = prof.knobs >= 2 ? '' : 'none';
-  document.querySelectorAll('.knob2-row').forEach(r =>
-    r.style.display = prof.knobs >= 2 ? '' : 'none');
   const k1label = document.getElementById('knob1-label');
   if (k1label) k1label.textContent = prof.knobs >= 2 ? 'Knob 1' : 'Knob';
+  // Layer tabs: only show as many as the device has; collapse to layer 1 otherwise.
+  const layers = prof.layers || 3;
+  document.querySelectorAll('#layer-tabs .layer-tab').forEach(b => {
+    b.style.display = Number(b.dataset.layer) <= layers ? '' : 'none';
+  });
+  if (currentLayer > layers) setLayer(1);
+  // Single-layer devices: hide "Send All Layers" and simplify the single-send label.
+  const allBtn = document.getElementById('btn-send-all');
+  if (allBtn) allBtn.style.display = layers > 1 ? '' : 'none';
+  const oneBtn = document.getElementById('btn-send-layer');
+  if (oneBtn) oneBtn.textContent = layers > 1 ? '🔄 Send New Config to Active Layer' : '🔄 Send Config to Device';
   const sel = document.getElementById('device-profile-select');
   if (sel && !sel.options.length) {
     Object.entries(DEVICE_PROFILES).forEach(([id, p]) => {
@@ -1392,7 +1482,7 @@ function applyProfileToUI() {
   }
   if (sel) sel.value = activeProfileId;
   const hint = document.getElementById('layer-hint');
-  if (hint) hint.textContent = prof.protocol === 1 ? '(0xFE protocol · switch selects live layer)' : '';
+  if (hint) hint.textContent = layers > 1 ? '(0xFE protocol · switch selects live layer)' : '(single layer)';
   // Drop assignments for inputs the current profile doesn't have (e.g. knob2 on 1-knob device)
   refreshDevice();
   renderEditor();
@@ -2517,8 +2607,9 @@ async function sendCurrentLayer() {
 }
 
 async function sendAllLayers(onProgress) {
-  // Write every stored layer (the device selects the live one via its switch).
-  const layers = [1, 2, 3];
+  // Write every stored layer the device actually has (its switch selects the live one).
+  const n = activeProfile().layers || 3;
+  const layers = Array.from({ length: n }, (_, i) => i + 1);
   let ok = true;
   for (let i = 0; i < layers.length; i++) {
     const L = layers[i];
@@ -2960,6 +3051,7 @@ renderSummary();
           </div>
           <input id="json-import" type="file" accept=".json,application/json" style="display:none" onchange="importJSONFile(event)">
           <div class="export-row" style="margin-top:7px;">
+            <button class="exp-btn" onclick="loadDefaultTemplate()">🎹 Load Default (F13+)</button>
             <button class="exp-btn" onclick="resetAllData()">🗑 Reset Profile to NULL</button>
           </div>
           <div class="exp-msg" id="exp-msg">✓ Done</div>

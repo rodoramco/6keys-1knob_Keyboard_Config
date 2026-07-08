@@ -1,0 +1,176 @@
+{
+  "version": 2,
+  "exportedAt": "template",
+  "activeProfile": "Default (F13+)",
+  "userProfiles": {
+    "Default (F13+)": {
+      "layer1": {
+        "K1": {
+          "type": "shortcut",
+          "label": "F13",
+          "shortcut": {
+            "mods": [],
+            "key": "F13"
+          }
+        },
+        "K2": {
+          "type": "shortcut",
+          "label": "F14",
+          "shortcut": {
+            "mods": [],
+            "key": "F14"
+          }
+        },
+        "K3": {
+          "type": "shortcut",
+          "label": "F15",
+          "shortcut": {
+            "mods": [],
+            "key": "F15"
+          }
+        },
+        "K4": {
+          "type": "shortcut",
+          "label": "F16",
+          "shortcut": {
+            "mods": [],
+            "key": "F16"
+          }
+        },
+        "K5": {
+          "type": "shortcut",
+          "label": "F17",
+          "shortcut": {
+            "mods": [],
+            "key": "F17"
+          }
+        },
+        "K6": {
+          "type": "shortcut",
+          "label": "F18",
+          "shortcut": {
+            "mods": [],
+            "key": "F18"
+          }
+        },
+        "K7": {
+          "type": "shortcut",
+          "label": "F19",
+          "shortcut": {
+            "mods": [],
+            "key": "F19"
+          }
+        },
+        "K8": {
+          "type": "shortcut",
+          "label": "F20",
+          "shortcut": {
+            "mods": [],
+            "key": "F20"
+          }
+        },
+        "K9": {
+          "type": "shortcut",
+          "label": "F21",
+          "shortcut": {
+            "mods": [],
+            "key": "F21"
+          }
+        },
+        "K10": {
+          "type": "shortcut",
+          "label": "F22",
+          "shortcut": {
+            "mods": [],
+            "key": "F22"
+          }
+        },
+        "K11": {
+          "type": "shortcut",
+          "label": "F23",
+          "shortcut": {
+            "mods": [],
+            "key": "F23"
+          }
+        },
+        "K12": {
+          "type": "shortcut",
+          "label": "F24",
+          "shortcut": {
+            "mods": [],
+            "key": "F24"
+          }
+        },
+        "knob-left": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F13",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F13"
+          }
+        },
+        "knob-click": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F14",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F14"
+          }
+        },
+        "knob-right": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F15",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F15"
+          }
+        },
+        "knob2-left": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F16",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F16"
+          }
+        },
+        "knob2-click": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F17",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F17"
+          }
+        },
+        "knob2-right": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F18",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F18"
+          }
+        }
+      },
+      "layer2": {},
+      "layer3": {}
+    }
+  },
+  "codeToKeyId": {}
+}

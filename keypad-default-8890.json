@@ -1,0 +1,86 @@
+{
+  "version": 2,
+  "exportedAt": "template",
+  "activeProfile": "Default (F13+)",
+  "userProfiles": {
+    "Default (F13+)": {
+      "layer1": {
+        "K1": {
+          "type": "shortcut",
+          "label": "F13",
+          "shortcut": {
+            "mods": [],
+            "key": "F13"
+          }
+        },
+        "K2": {
+          "type": "shortcut",
+          "label": "F14",
+          "shortcut": {
+            "mods": [],
+            "key": "F14"
+          }
+        },
+        "K3": {
+          "type": "shortcut",
+          "label": "F15",
+          "shortcut": {
+            "mods": [],
+            "key": "F15"
+          }
+        },
+        "K4": {
+          "type": "shortcut",
+          "label": "F16",
+          "shortcut": {
+            "mods": [],
+            "key": "F16"
+          }
+        },
+        "K5": {
+          "type": "shortcut",
+          "label": "F17",
+          "shortcut": {
+            "mods": [],
+            "key": "F17"
+          }
+        },
+        "K6": {
+          "type": "shortcut",
+          "label": "F18",
+          "shortcut": {
+            "mods": [],
+            "key": "F18"
+          }
+        },
+        "knob-left": {
+          "type": "shortcut",
+          "label": "F19",
+          "shortcut": {
+            "mods": [],
+            "key": "F19"
+          }
+        },
+        "knob-click": {
+          "type": "shortcut",
+          "label": "F20",
+          "shortcut": {
+            "mods": [],
+            "key": "F20"
+          }
+        },
+        "knob-right": {
+          "type": "shortcut",
+          "label": "F21",
+          "shortcut": {
+            "mods": [],
+            "key": "F21"
+          }
+        }
+      },
+      "layer2": {},
+      "layer3": {}
+    }
+  },
+  "codeToKeyId": {}
+}
