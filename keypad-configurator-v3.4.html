@@ -874,6 +874,23 @@ const DEVICE_PROFILES = {
                'knob2-left':16,'knob2-click':17,'knob2-right':18 },
   },
 };
+
+// Sibling PIDs enumerated from the vendor app's IL (Connect_Device on the 0x8833 unit).
+// Their exact key/knob layouts are UNVERIFIED — register them with a sensible 12-key/2-knob
+// default so the devices CONNECT; use "Load Default" + Live Detection to confirm & correct
+// each one (as we did for 0x8833). Any other 0x1189 device can still connect (VID-only filter).
+[0x8810, 0x8830, 0x8831, 0x8832].forEach(pid => {
+  const id = pid.toString(16);
+  DEVICE_PROFILES[id] = {
+    pid, label: `MINI Keyboard 0x${id} · 12·2? (unverified)`, protocol: 1, knobs: 2,
+    keyCount: 12, keyCols: 3, knobsPosition: 'top', layers: 1,
+    knobIds: ['knob-left','knob-click','knob-right','knob2-left','knob2-click','knob2-right'],
+    slotMap: { K1:1,K2:2,K3:3,K4:4,K5:5,K6:6,K7:7,K8:8,K9:9,K10:10,K11:11,K12:12,
+               'knob-left':13,'knob-click':14,'knob-right':15,
+               'knob2-left':16,'knob2-click':17,'knob2-right':18 },
+  };
+});
+
 let activeProfileId = '8840';                    // default: the 2-knob device
 function activeProfile() { return DEVICE_PROFILES[activeProfileId]; }
 
@@ -1258,7 +1275,7 @@ let hidAuthorizedDevices = [];
 let hidDeviceIndex = -1;
 let _lastInputReports = [];
 
-const KNOWN_PIDS = Object.values(DEVICE_PROFILES).map(p => p.pid);   // [0x8890, 0x8840]
+const KNOWN_PIDS = Object.values(DEVICE_PROFILES).map(p => p.pid);   // 8890/8840/8833 + siblings
 const PID_TO_PROFILE = Object.fromEntries(
   Object.entries(DEVICE_PROFILES).map(([id, p]) => [p.pid, id]));
 
@@ -1271,16 +1288,23 @@ function deviceHasVendorCollection(d) {
 // Switch the active profile to match a just-connected device's PID.
 function adoptProfileForDevice(d) {
   const pid = PID_TO_PROFILE[d.productId];
-  if (pid && pid !== activeProfileId) {
-    setActiveProfile(pid);
-    dongleLog(`ℹ Auto-selected device profile: ${activeProfile().label}`, 'var(--accent2)');
+  if (pid) {
+    if (pid !== activeProfileId) {
+      setActiveProfile(pid);
+      dongleLog(`ℹ Auto-selected device profile: ${activeProfile().label}`, 'var(--accent2)');
+    }
+  } else {
+    // Unlisted 0x1189 device — let it connect, but the layout is unknown.
+    const hex = '0x' + (d.productId || 0).toString(16);
+    dongleLog(`⚠ Connected vendor device PID ${hex} has no profile. Pick the closest in the Device selector, then use Load Default + Live Detection to map it.`, 'var(--accent3)');
   }
 }
 
 async function listAuthorizedHIDDevices() {
   if (!navigator.hid) return [];
   const devs = await navigator.hid.getDevices();
-  const matches = devs.filter(d => d.vendorId === 0x1189 && KNOWN_PIDS.includes(d.productId));
+  // Accept ANY vendor (0x1189) device so unlisted siblings can still connect and be mapped.
+  const matches = devs.filter(d => d.vendorId === 0x1189);
   // Put writable vendor collections first so [0] is the right interface.
   return matches.sort((a, b) => (deviceHasVendorCollection(b) ? 1 : 0) - (deviceHasVendorCollection(a) ? 1 : 0));
 }
@@ -1340,7 +1364,7 @@ async function connectHID() {
     return;
   }
   try {
-    const requested = await navigator.hid.requestDevice({ filters: KNOWN_PIDS.map(pid => ({ vendorId: 0x1189, productId: pid })) });
+    const requested = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x1189 }] });
     const authorized = await listAuthorizedHIDDevices();
     hidAuthorizedDevices = authorized.length ? authorized : requested;
     if (!hidAuthorizedDevices.length) return;
@@ -3116,7 +3140,7 @@ renderSummary();
       return;
     }
     try {
-      const requested = await navigator.hid.requestDevice({ filters: KNOWN_PIDS.map(pid => ({ vendorId: 0x1189, productId: pid })) });
+      const requested = await navigator.hid.requestDevice({ filters: [{ vendorId: 0x1189 }] });
       const authorized = await listAuthorizedHIDDevices();
       hidAuthorizedDevices = authorized.length ? authorized : requested;
       if (!hidAuthorizedDevices.length) return;
