@@ -1,0 +1,218 @@
+{
+  "version": 2,
+  "exportedAt": "template",
+  "activeProfile": "Default (Fn)",
+  "userProfiles": {
+    "Default (Fn)": {
+      "layer1": {
+        "K1": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F1",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F1"
+          }
+        },
+        "K2": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F2",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F2"
+          }
+        },
+        "K3": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F3",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F3"
+          }
+        },
+        "K4": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F4",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F4"
+          }
+        },
+        "K5": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F5",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F5"
+          }
+        },
+        "K6": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F6",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F6"
+          }
+        },
+        "K7": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F7",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F7"
+          }
+        },
+        "K8": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F8",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F8"
+          }
+        },
+        "K9": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F9",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F9"
+          }
+        },
+        "K10": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F10",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F10"
+          }
+        },
+        "K11": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F11",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F11"
+          }
+        },
+        "K12": {
+          "type": "shortcut",
+          "label": "Ctrl+Shift+F12",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Shift"
+            ],
+            "key": "F12"
+          }
+        },
+        "knob-left": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F1",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F1"
+          }
+        },
+        "knob-click": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F2",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F2"
+          }
+        },
+        "knob-right": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F3",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F3"
+          }
+        },
+        "knob2-left": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F4",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F4"
+          }
+        },
+        "knob2-click": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F5",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F5"
+          }
+        },
+        "knob2-right": {
+          "type": "shortcut",
+          "label": "Ctrl+Alt+Shift+F6",
+          "shortcut": {
+            "mods": [
+              "Ctrl",
+              "Alt",
+              "Shift"
+            ],
+            "key": "F6"
+          }
+        }
+      },
+      "layer2": {},
+      "layer3": {}
+    }
+  },
+  "codeToKeyId": {}
+}
