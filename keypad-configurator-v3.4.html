@@ -710,7 +710,7 @@
       <div class="ahk-card-hint">
         Mouse clicks and wheel events can't be emitted by the dongle directly,
         so this app generates an <strong>AutoHotkey v2</strong> script that
-        listens for hidden trigger combos (Ctrl+Alt+Shift+F13…F21) and plays
+        listens for hidden trigger combos (Ctrl+Alt+Shift+F1…F12) and plays
         back the macro steps you defined. Install AHK v2, run the .ahk file,
         keep it running while you use the keypad.
       </div>
@@ -1453,24 +1453,25 @@ function buildKeycaps() {
 }
 
 // Build the default "fresh start" assignment for the active device: every input gets a
-// unique, conflict-free combo. First 12 inputs = plain F13..F24; any beyond = Ctrl+Shift+F13…
+// unique, conflict-free combo. Uses F1..F12 (NOT F13-F24 — those aren't transmitted by most
+// Bluetooth HID firmwares). First 12 inputs = Ctrl+Shift+F1..F12; any beyond = Ctrl+Alt+Shift+F1…
 function defaultTemplateConfig() {
   const asg = {};
   ALL_IDS.forEach((kid, i) => {
-    const mods = i < 12 ? [] : ['Ctrl', 'Shift'];
-    const key  = 'F' + (13 + (i % 12));
+    const mods = i < 12 ? ['Ctrl', 'Shift'] : ['Ctrl', 'Alt', 'Shift'];
+    const key  = 'F' + ((i % 12) + 1);
     asg[kid] = { type: 'shortcut', label: comboLabel(mods, key), shortcut: { mods, key } };
   });
   return asg;
 }
 function loadDefaultTemplate() {
-  if (!confirm('Load the default F13+ template? This replaces the current layer’s assignments.')) return;
+  if (!confirm('Load the default Fn template (Ctrl+Shift+F1…, Bluetooth-safe)? This replaces the current layer’s assignments.')) return;
   config[currentLayer] = defaultTemplateConfig();
   selectedId = null; captureMode = false;
   refreshDevice(); renderSummary(); renderEditor();
   if (typeof persistState === 'function') persistState();
   if (typeof refreshMapTable === 'function') refreshMapTable();
-  if (typeof flashExportMsg === 'function') flashExportMsg('✓ Loaded F13+ template');
+  if (typeof flashExportMsg === 'function') flashExportMsg('✓ Loaded Fn template');
 }
 window.loadDefaultTemplate = loadDefaultTemplate;
 
@@ -2120,7 +2121,7 @@ function downloadJSON() {
 // ══════════════════════════════════════════════════════════════════
 //  v3.3 — AHK HELPER GENERATOR
 //  Produces an AutoHotkey v2 script that intercepts the macro trigger
-//  combos (Ctrl+Alt+Shift+F13..F21) emitted by the keypad and plays
+//  combos (Ctrl+Alt+Shift+F1..F12) emitted by the keypad and plays
 //  back the structured macro steps (text, key combos, mouse clicks,
 //  wheel scrolls, waits).
 // ══════════════════════════════════════════════════════════════════
@@ -2223,7 +2224,7 @@ CoordMode "Mouse", "Screen"
 ;  HOW IT WORKS
 ;  The dongle's firmware can only emit keyboard / consumer-control events,
 ;  not mouse events. So macro-typed pad keys are programmed to emit a hidden
-;  trigger combo (Ctrl+Alt+Shift+F13..F21). This script catches each combo
+;  trigger combo (Ctrl+Alt+Shift+F1..F12). This script catches each combo
 ;  and replays the configured macro steps — including mouse clicks and
 ;  wheel scrolls — using AutoHotkey.
 ;
@@ -2361,10 +2362,12 @@ const SLOT_ID_L1 = {
 // trigger combo — Ctrl+Alt+Shift+F-key — and the host-side AHK helper script
 // (see "Macro Helper (AHK)" card) intercepts that combo and plays back the
 // macro steps (text, key combos, mouse clicks, wheel, waits).
+// F1-F12 (NOT F13-F24, which most Bluetooth HID firmwares drop). Paired with
+// Ctrl+Alt+Shift, these are the hidden macro-trigger combos the AHK helper listens for.
 const MACRO_TRIGGERS = {
-  'K1':'F13','K2':'F14','K3':'F15','K4':'F16','K5':'F17','K6':'F18',
-  'knob-left':'F19','knob-click':'F20','knob-right':'F21',
-  'knob2-left':'F22','knob2-click':'F23','knob2-right':'F24',
+  'K1':'F1','K2':'F2','K3':'F3','K4':'F4','K5':'F5','K6':'F6',
+  'knob-left':'F7','knob-click':'F8','knob-right':'F9',
+  'knob2-left':'F10','knob2-click':'F11','knob2-right':'F12',
 };
 const MACRO_TRIGGER_MODS = ['Ctrl','Alt','Shift'];
 
@@ -3075,7 +3078,7 @@ renderSummary();
           </div>
           <input id="json-import" type="file" accept=".json,application/json" style="display:none" onchange="importJSONFile(event)">
           <div class="export-row" style="margin-top:7px;">
-            <button class="exp-btn" onclick="loadDefaultTemplate()">🎹 Load Default (F13+)</button>
+            <button class="exp-btn" onclick="loadDefaultTemplate()">🎹 Load Default (Fn)</button>
             <button class="exp-btn" onclick="resetAllData()">🗑 Reset Profile to NULL</button>
           </div>
           <div class="exp-msg" id="exp-msg">✓ Done</div>
